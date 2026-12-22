@@ -1,0 +1,207 @@
+{
+  "info": {
+    "name": "PawLedger",
+    "description": "Requests for every PawLedger feature. Run the folders from top to bottom. Login requests store tokens. Create requests store ids.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "adminToken", "value": ""},
+    {"key": "ownerToken", "value": ""},
+    {"key": "vetToken", "value": ""},
+    {"key": "refreshToken", "value": ""},
+    {"key": "ownerId", "value": ""},
+    {"key": "vetId", "value": ""},
+    {"key": "clinicId", "value": ""},
+    {"key": "dogId", "value": ""},
+    {"key": "catId", "value": ""},
+    {"key": "exoticId", "value": ""},
+    {"key": "appointmentId", "value": ""},
+    {"key": "recordId", "value": ""},
+    {"key": "invoiceId", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/actuator/health"}
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register owner",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('ownerToken', body.accessToken);", "pm.collectionVariables.set('refreshToken', body.refreshToken);", "pm.collectionVariables.set('ownerId', body.userId);"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{ownerEmail}}\",\n  \"password\": \"{{ownerPassword}}\",\n  \"firstName\": \"Olivia\",\n  \"lastName\": \"Owner\",\n  \"phone\": \"+351910000001\"\n}"},
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('adminToken', body.accessToken);"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"},
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login owner",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('ownerToken', body.accessToken);", "pm.collectionVariables.set('refreshToken', body.refreshToken);", "pm.collectionVariables.set('ownerId', body.userId);"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{ownerEmail}}\",\n  \"password\": \"{{ownerPassword}}\"\n}"},
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Refresh",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["if (pm.response.code === 200) {", "  const body = pm.response.json();", "  pm.collectionVariables.set('ownerToken', body.accessToken);", "  pm.collectionVariables.set('refreshToken', body.refreshToken);", "}"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"},
+            "url": "{{baseUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"},
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {"name": "Me", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/users/me"}},
+        {"name": "Update me", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"phone\": \"+351910000099\"\n}"}, "url": "{{baseUrl}}/api/v1/users/me"}},
+        {"name": "Change password", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"currentPassword\": \"{{ownerPassword}}\",\n  \"newPassword\": \"ValidPassword2\"\n}"}, "url": "{{baseUrl}}/api/v1/users/me/password"}},
+        {"name": "Upload profile image", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": ""}]}, "url": "{{baseUrl}}/api/v1/users/me/profile-image"}},
+        {"name": "Download my profile image", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/users/me/profile-image"}},
+        {"name": "Download user profile image", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}], "url": "{{baseUrl}}/api/v1/users/{{ownerId}}/profile-image"}},
+        {"name": "List users", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/users?role=VETERINARIAN&page=0&size=20&sort=registeredAt&direction=DESC", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"], "query": [{"key": "role", "value": "VETERINARIAN"}, {"key": "page", "value": "0"}, {"key": "size", "value": "20"}, {"key": "sort", "value": "registeredAt"}, {"key": "direction", "value": "DESC"}]}}},
+        {
+          "name": "Create veterinarian",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('vetId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{vetEmail}}\",\n  \"password\": \"{{vetPassword}}\",\n  \"firstName\": \"Vera\",\n  \"lastName\": \"Vet\",\n  \"phone\": \"+351920000000\",\n  \"roles\": [\"VETERINARIAN\"],\n  \"licenseNumber\": \"LIC-1\",\n  \"specialization\": \"Surgery\"\n}"}, "url": "{{baseUrl}}/api/v1/users"}
+        },
+        {"name": "Get user", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}], "url": "{{baseUrl}}/api/v1/users/{{vetId}}"}},
+        {"name": "Replace roles", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"roles\": [\"VETERINARIAN\"],\n  \"licenseNumber\": \"LIC-1\",\n  \"specialization\": \"Dentistry\"\n}"}, "url": "{{baseUrl}}/api/v1/users/{{vetId}}/roles"}},
+        {"name": "Disable user", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"enabled\": false\n}"}, "url": "{{baseUrl}}/api/v1/users/{{vetId}}/enabled"}},
+        {
+          "name": "Login veterinarian",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('vetToken', body.accessToken);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{vetEmail}}\",\n  \"password\": \"{{vetPassword}}\"\n}"}, "url": "{{baseUrl}}/api/v1/auth/login"}
+        }
+      ]
+    },
+    {
+      "name": "Breeds",
+      "item": [
+        {"name": "Dog breeds", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/breeds/dogs"}},
+        {"name": "Cat breeds", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/breeds/cats"}}
+      ]
+    },
+    {
+      "name": "Clinics",
+      "item": [
+        {
+          "name": "Create clinic",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('clinicId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Central\",\n  \"city\": \"Lisbon\",\n  \"latitude\": 38.72230,\n  \"longitude\": -9.13930,\n  \"timezone\": \"Europe/Lisbon\"\n}"}, "url": "{{baseUrl}}/api/v1/clinics"}
+        },
+        {"name": "List clinics", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/clinics?page=0&size=20&sort=name&direction=ASC", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clinics"], "query": [{"key": "page", "value": "0"}, {"key": "size", "value": "20"}, {"key": "sort", "value": "name"}, {"key": "direction", "value": "ASC"}]}}},
+        {"name": "Get clinic", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/clinics/{{clinicId}}"}},
+        {"name": "Weather preview", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/clinics/{{clinicId}}/weather?at=2026-06-01T15:00:00Z", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clinics", "{{clinicId}}", "weather"], "query": [{"key": "at", "value": "2026-06-01T15:00:00Z"}]}}}
+      ]
+    },
+    {
+      "name": "Animals",
+      "item": [
+        {
+          "name": "Create dog",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('dogId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Rex\",\n  \"birthDate\": \"2020-01-01\",\n  \"sex\": \"MALE\",\n  \"weightKg\": 12.50,\n  \"breed\": \"labrador\"\n}"}, "url": "{{baseUrl}}/api/v1/animals/dogs"}
+        },
+        {
+          "name": "Create cat",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('catId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Luna\",\n  \"birthDate\": \"2021-01-01\",\n  \"sex\": \"FEMALE\",\n  \"weightKg\": 4.00,\n  \"breed\": \"Abyssinian\",\n  \"indoorOnly\": true\n}"}, "url": "{{baseUrl}}/api/v1/animals/cats"}
+        },
+        {
+          "name": "Create exotic",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('exoticId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Iggy\",\n  \"birthDate\": \"2022-01-01\",\n  \"sex\": \"UNKNOWN\",\n  \"weightKg\": 1.00,\n  \"species\": \"Iguana\",\n  \"enclosureType\": \"Terrarium\"\n}"}, "url": "{{baseUrl}}/api/v1/animals/exotics"}
+        },
+        {"name": "List animals", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/animals?type=DOG&sort=name&direction=ASC", "host": ["{{baseUrl}}"], "path": ["api", "v1", "animals"], "query": [{"key": "type", "value": "DOG"}, {"key": "sort", "value": "name"}, {"key": "direction", "value": "ASC"}]}}},
+        {"name": "Search dogs", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/animals/dogs?breed=labrador&minWeight=10&maxWeight=20&sort=weightKg&direction=ASC", "host": ["{{baseUrl}}"], "path": ["api", "v1", "animals", "dogs"], "query": [{"key": "breed", "value": "labrador"}, {"key": "minWeight", "value": "10"}, {"key": "maxWeight", "value": "20"}, {"key": "sort", "value": "weightKg"}, {"key": "direction", "value": "ASC"}]}}},
+        {"name": "Search cats", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/animals/cats?indoorOnly=true", "host": ["{{baseUrl}}"], "path": ["api", "v1", "animals", "cats"], "query": [{"key": "indoorOnly", "value": "true"}]}}},
+        {"name": "Search exotics", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/animals/exotics?species=Iguana", "host": ["{{baseUrl}}"], "path": ["api", "v1", "animals", "exotics"], "query": [{"key": "species", "value": "Iguana"}]}}},
+        {"name": "Get animal", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/animals/{{dogId}}"}},
+        {"name": "Update animal", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Rexy\"\n}"}, "url": "{{baseUrl}}/api/v1/animals/{{dogId}}"}},
+        {"name": "Delete exotic", "request": {"method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/animals/{{exoticId}}"}}
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Book",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('appointmentId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"animalId\": {{dogId}},\n  \"veterinarianId\": {{vetId}},\n  \"clinicId\": {{clinicId}},\n  \"startAt\": \"2026-12-28T15:00:00Z\",\n  \"reasonCode\": \"CHECKUP\"\n}"}, "url": "{{baseUrl}}/api/v1/appointments"}
+        },
+        {"name": "List", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/appointments?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z&status=REQUESTED&sort=startAt&direction=ASC", "host": ["{{baseUrl}}"], "path": ["api", "v1", "appointments"], "query": [{"key": "from", "value": "2026-12-01T00:00:00Z"}, {"key": "to", "value": "2027-01-01T00:00:00Z"}, {"key": "status", "value": "REQUESTED"}, {"key": "sort", "value": "startAt"}, {"key": "direction", "value": "ASC"}]}}},
+        {"name": "Get", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"}},
+        {"name": "Schedule", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{vetToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/appointments/schedule?clinicId={{clinicId}}&from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z", "host": ["{{baseUrl}}"], "path": ["api", "v1", "appointments", "schedule"], "query": [{"key": "clinicId", "value": "{{clinicId}}"}, {"key": "from", "value": "2026-12-01T00:00:00Z"}, {"key": "to", "value": "2027-01-01T00:00:00Z"}]}}},
+        {"name": "Confirm", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{vetToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"status\": \"CONFIRMED\"\n}"}, "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/status"}}
+      ]
+    },
+    {
+      "name": "Medical records",
+      "item": [
+        {
+          "name": "Create",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('recordId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{vetToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"appointmentId\": {{appointmentId}},\n  \"diagnosisCode\": \"HEALTHY\",\n  \"summary\": \"Routine checkup\",\n  \"followUpRequired\": false\n}"}, "url": "{{baseUrl}}/api/v1/medical-records"}
+        },
+        {"name": "Get", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/medical-records/{{recordId}}"}},
+        {"name": "List by animal", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/medical-records?animalId={{dogId}}&from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z", "host": ["{{baseUrl}}"], "path": ["api", "v1", "medical-records"], "query": [{"key": "animalId", "value": "{{dogId}}"}, {"key": "from", "value": "2026-12-01T00:00:00Z"}, {"key": "to", "value": "2027-01-01T00:00:00Z"}]}}}
+      ]
+    },
+    {
+      "name": "Invoices",
+      "item": [
+        {
+          "name": "Create",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.set('invoiceId', pm.response.json().id);"]}}],
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"appointmentId\": {{appointmentId}},\n  \"lines\": [\n    {\"serviceCode\": \"LAB\", \"quantity\": 1, \"unitPrice\": 15.00}\n  ]\n}"}, "url": "{{baseUrl}}/api/v1/invoices"}
+        },
+        {"name": "Get", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": "{{baseUrl}}/api/v1/invoices/{{invoiceId}}"}},
+        {"name": "List", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{ownerToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/invoices?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z&sort=issuedAt&direction=DESC", "host": ["{{baseUrl}}"], "path": ["api", "v1", "invoices"], "query": [{"key": "from", "value": "2026-12-01T00:00:00Z"}, {"key": "to", "value": "2027-01-01T00:00:00Z"}, {"key": "sort", "value": "issuedAt"}, {"key": "direction", "value": "DESC"}]}}},
+        {"name": "Mark paid", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"status\": \"PAID\"\n}"}, "url": "{{baseUrl}}/api/v1/invoices/{{invoiceId}}/status"}}
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {"name": "Revenue", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/reports/revenue?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reports", "revenue"], "query": [{"key": "from", "value": "2026-12-01T00:00:00Z"}, {"key": "to", "value": "2027-01-01T00:00:00Z"}]}}},
+        {"name": "Appointments by veterinarian", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}], "url": {"raw": "{{baseUrl}}/api/v1/reports/appointments-by-veterinarian?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reports", "appointments-by-veterinarian"], "query": [{"key": "from", "value": "2026-12-01T00:00:00Z"}, {"key": "to", "value": "2027-01-01T00:00:00Z"}]}}},
+        {"name": "Animals by type", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}], "url": "{{baseUrl}}/api/v1/reports/animals-by-type"}}
+      ]
+    }
+  ]
+}

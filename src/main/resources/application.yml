@@ -1,0 +1,196 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+  tomcat:
+    max-http-form-post-size: ${MAX_HTTP_FORM_POST_SIZE:2MB}
+    max-swallow-size: ${MAX_SWALLOW_SIZE:2MB}
+
+spring:
+  application:
+    name: ${APP_NAME:pawledger}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:2MB}
+      max-request-size: ${UPLOAD_MAX_REQUEST_SIZE:2MB}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    throw-exception-if-no-handler-found: true
+    problemdetails:
+      enabled: false
+  web:
+    resources:
+      add-mappings: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.orm.jdbc.bind: "OFF"
+    org.hibernate.SQL: "OFF"
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:pawledger}
+    roles-claim: ${JWT_ROLES_CLAIM:roles}
+    access-token-minutes: ${JWT_ACCESS_MINUTES:30}
+    refresh-token-days: ${JWT_REFRESH_DAYS:7}
+    min-secret-bytes: ${JWT_MIN_SECRET_BYTES:32}
+    clock-skew-seconds: ${JWT_CLOCK_SKEW_SECONDS:30}
+  security:
+    bcrypt-strength: ${BCRYPT_STRENGTH:12}
+    authorization-header: ${AUTH_HEADER:Authorization}
+    bearer-prefix: "${AUTH_BEARER_PREFIX:Bearer }"
+    token-type: ${AUTH_TOKEN_TYPE:Bearer}
+    token-hash-algorithm: ${TOKEN_HASH_ALGORITHM:SHA-256}
+    refresh-token-bytes: ${REFRESH_TOKEN_BYTES:32}
+  pagination:
+    default-page: ${PAGE_DEFAULT:0}
+    default-size: ${PAGE_DEFAULT_SIZE:20}
+    max-size: ${PAGE_MAX_SIZE:100}
+    default-direction: ${PAGE_DEFAULT_DIRECTION:ASC}
+  storage:
+    profile-image-dir: ${PROFILE_IMAGE_DIR:./data/profile-images}
+    max-bytes: ${PROFILE_IMAGE_MAX_BYTES:2097152}
+    allowed-content-types:
+      - image/jpeg
+      - image/png
+      - image/webp
+  billing:
+    currency: ${BILLING_CURRENCY:EUR}
+    consultation-fee: ${CONSULTATION_FEE:45.00}
+    consultation-service-code: ${CONSULTATION_SERVICE_CODE:CONSULTATION}
+    quantity-max: ${INVOICE_QUANTITY_MAX:99}
+    unit-price-max: ${INVOICE_UNIT_PRICE_MAX:10000.00}
+  appointments:
+    slot-minutes: ${APPOINTMENT_SLOT_MINUTES:30}
+    minimum-lead-minutes: ${APPOINTMENT_MIN_LEAD_MINUTES:60}
+    schedule-status-codes:
+      - REQUESTED
+      - CONFIRMED
+  weather:
+    base-url: ${WEATHER_BASE_URL:https://api.open-meteo.com}
+    forecast-path: ${WEATHER_FORECAST_PATH:/v1/forecast}
+    connect-timeout-ms: ${WEATHER_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${WEATHER_READ_TIMEOUT_MS:3000}
+    temperature-unit: ${WEATHER_TEMPERATURE_UNIT:celsius}
+    timezone: ${WEATHER_TIMEZONE:UTC}
+    hourly-temperature-field: ${WEATHER_TEMP_FIELD:temperature_2m}
+    hourly-precipitation-field: ${WEATHER_PRECIP_FIELD:precipitation_probability}
+    heat-celsius: ${WEATHER_HEAT_CELSIUS:30}
+    cold-celsius: ${WEATHER_COLD_CELSIUS:5}
+    precipitation-percent-threshold: ${WEATHER_PRECIP_THRESHOLD:60}
+  breeds:
+    dog-base-url: ${DOG_BREED_BASE_URL:https://dog.ceo}
+    dog-list-path: ${DOG_BREED_LIST_PATH:/api/breeds/list/all}
+    cat-base-url: ${CAT_BREED_BASE_URL:https://catfact.ninja}
+    cat-list-path: ${CAT_BREED_LIST_PATH:/breeds}
+    cat-page-size: ${CAT_BREED_PAGE_SIZE:100}
+    cat-limit-param: ${CAT_BREED_LIMIT_PARAM:limit}
+    cat-page-param: ${CAT_BREED_PAGE_PARAM:page}
+    cache-minutes: ${BREED_CACHE_MINUTES:360}
+    connect-timeout-ms: ${BREED_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${BREED_READ_TIMEOUT_MS:3000}
+  animals:
+    weight-max-kg: ${ANIMAL_WEIGHT_MAX_KG:200.00}
+    dog-size-bands:
+      - code: SMALL
+        max-kg: 10.00
+      - code: MEDIUM
+        max-kg: 25.00
+      - code: LARGE
+        max-kg: 200.00
+  reports:
+    max-range-days: ${REPORT_MAX_RANGE_DAYS:366}
+  input:
+    password-min-length: ${PASSWORD_MIN_LENGTH:12}
+    password-max-length: ${PASSWORD_MAX_LENGTH:72}
+    password-require-upper: ${PASSWORD_REQUIRE_UPPER:true}
+    password-require-lower: ${PASSWORD_REQUIRE_LOWER:true}
+    password-require-digit: ${PASSWORD_REQUIRE_DIGIT:true}
+    email-pattern: "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+    email-max-length: ${EMAIL_MAX_LENGTH:320}
+    name-max-length: ${NAME_MAX_LENGTH:80}
+    phone-pattern: "^\\+[1-9][0-9]{7,14}$"
+    phone-max-length: ${PHONE_MAX_LENGTH:32}
+    code-pattern: "^[A-Z0-9_]{2,64}$"
+    code-max-length: ${CODE_MAX_LENGTH:64}
+    text-max-length: ${TEXT_MAX_LENGTH:2000}
+    microchip-max-length: ${MICROCHIP_MAX_LENGTH:32}
+    breed-max-length: ${BREED_MAX_LENGTH:120}
+    species-max-length: ${SPECIES_MAX_LENGTH:80}
+    city-max-length: ${CITY_MAX_LENGTH:80}
+    clinic-name-max-length: ${CLINIC_NAME_MAX_LENGTH:120}
+    timezone-max-length: ${TIMEZONE_MAX_LENGTH:64}
+    license-max-length: ${LICENSE_MAX_LENGTH:64}
+    specialization-max-length: ${SPECIALIZATION_MAX_LENGTH:80}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+    allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,PATCH,DELETE,OPTIONS}
+    allowed-headers: ${CORS_ALLOWED_HEADERS:Authorization,Content-Type}
+    max-age-seconds: ${CORS_MAX_AGE_SECONDS:3600}
+  bootstrap:
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    first-name: ${BOOTSTRAP_ADMIN_FIRST_NAME:}
+    last-name: ${BOOTSTRAP_ADMIN_LAST_NAME:}
+    phone: ${BOOTSTRAP_ADMIN_PHONE:}
+  http:
+    user-agent: ${HTTP_USER_AGENT:pawledger-backend}
+    request-id-header: ${REQUEST_ID_HEADER:X-Request-Id}
+  errors:
+    locale: ${API_ERROR_LOCALE:en}
+  sorting:
+    users:
+      default-field: registeredAt
+      allowed: [registeredAt, lastName, id]
+    animals:
+      default-field: name
+      allowed: [name, createdAt, weightKg, id]
+    dogs:
+      default-field: name
+      allowed: [name, breed, weightKg, createdAt, id]
+    cats:
+      default-field: name
+      allowed: [name, breed, weightKg, createdAt, id]
+    exotics:
+      default-field: name
+      allowed: [name, species, weightKg, createdAt, id]
+    clinics:
+      default-field: name
+      allowed: [name, city, id]
+    appointments:
+      default-field: startAt
+      allowed: [startAt, status, id]
+    invoices:
+      default-field: issuedAt
+      allowed: [issuedAt, status, totalAmount, id]
