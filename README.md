@@ -46,6 +46,8 @@ set -a && source .env && set +a
 mvn spring-boot:run
 ```
 
+The Compose database is published on host port `5433`, because a local PostgreSQL often already occupies `5432`. `localhost:5432` then reaches that local server, which does not have the `pawledger` role.
+
 The API listens on `http://localhost:8080`. Health is `GET /actuator/health`.
 
 With `BOOTSTRAP_ADMIN_ENABLED=true`, the first start creates the administrator from the bootstrap variables. The password is never written to the log.
